@@ -1,0 +1,17 @@
+{
+  "name": "For My Chellakutty 💝",
+  "short_name": "Valentine",
+  "description": "A love letter from Santhosh to Jasmine",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1a0011",
+  "theme_color": "#C9184A",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💝</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

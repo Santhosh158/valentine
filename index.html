@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#C9184A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Valentine" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x1F49D;</text></svg>" />
+  <title>For My Chellakutty</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #root {
+      min-height: 100vh; min-height: 100dvh;
+      background: #1a0011;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+    }
+    body { font-family: 'Lora', Georgia, serif; }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      10% { opacity: var(--heart-opacity, 0.3); }
+      90% { opacity: var(--heart-opacity, 0.3); }
+      100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.15); }
+      30% { transform: scale(1); }
+      45% { transform: scale(1.1); }
+      60% { transform: scale(1); }
+    }
+    @keyframes sparkle {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(0); opacity: 0; }
+    }
+    @keyframes lockPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,107,157,0.4); }
+      50% { transform: scale(1.05); box-shadow: 0 0 20px 5px rgba(255,107,157,0.3); }
+    }
+    @keyframes slideUpToast {
+      0% { transform: translateX(-50%) translateY(30px); opacity: 0; }
+      15% { transform: translateX(-50%) translateY(0); opacity: 1; }
+      85% { transform: translateX(-50%) translateY(0); opacity: 1; }
+      100% { transform: translateX(-50%) translateY(30px); opacity: 0; }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+      70% { transform: scale(1.1) rotate(2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes collectHeart {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.5); opacity: 0.8; }
+      100% { transform: scale(0) translateY(-40px); opacity: 0; }
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+
+    .glow-orb {
+      position: fixed; border-radius: 50%;
+      filter: blur(80px); pointer-events: none; z-index: 0;
+    }
+    .reason-card { transition: background 0.4s ease, border 0.4s ease; -webkit-tap-highlight-color: transparent; overflow-wrap: break-word; word-break: break-word; }
+    .reason-card:not(.revealed):active { transform: scale(0.97) !important; }
+    .cta-btn {
+      font-family: 'Lora', Georgia, serif; font-weight: 600;
+      background: linear-gradient(135deg, #FF6B9D, #C9184A);
+      color: #fff; border: none; border-radius: 50px;
+      cursor: pointer; box-shadow: 0 4px 25px rgba(201,24,74,0.4);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none; -webkit-user-select: none;
+    }
+    .cta-btn:active { transform: scale(0.96) !important; }
+    .nav-btn {
+      font-family: 'Lora', Georgia, serif;
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.7);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 50px; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-btn:active { background: rgba(255,255,255,0.15); color: #fff; }
+
+    .naughty-toggle {
+      position: fixed; top: 1rem; right: 1rem; z-index: 200;
+      display: flex; align-items: center; gap: 0.5rem;
+      background: rgba(0,0,0,0.5); backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 30px; padding: 0.4rem 0.9rem;
+      font-size: 0.75rem; color: rgba(255,255,255,0.5);
+      font-family: 'Lora', Georgia, serif;
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+      user-select: none; -webkit-user-select: none;
+      transition: all 0.3s ease;
+    }
+    .naughty-toggle.active {
+      border-color: rgba(255,107,157,0.4);
+      background: rgba(201,24,74,0.2);
+      color: rgba(255,255,255,0.8);
+    }
+    .toggle-track {
+      width: 36px; height: 20px; border-radius: 10px;
+      background: rgba(255,255,255,0.15);
+      position: relative; transition: background 0.3s ease;
+    }
+    .toggle-track.active { background: rgba(255,107,157,0.5); }
+    .toggle-knob {
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #fff; position: absolute; top: 2px; left: 2px;
+      transition: transform 0.3s ease; box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+    .toggle-knob.active { transform: translateX(16px); }
+
+    .toast {
+      position: fixed; bottom: 5rem; left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.8); backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 1px solid rgba(255,107,157,0.3);
+      border-radius: 16px; padding: 0.8rem 1.4rem;
+      color: #fff; font-family: 'Lora', Georgia, serif;
+      font-size: 0.95rem; text-align: center;
+      max-width: 320px; width: calc(100% - 3rem); z-index: 300;
+      animation: slideUpToast 3s ease-in-out forwards;
+      pointer-events: none;
+    }
+
+    .kiss-meter-bar {
+      position: fixed; top: 0; left: 0; right: 0;
+      height: 3px; z-index: 150; pointer-events: none;
+      background: rgba(255,255,255,0.05);
+    }
+    .kiss-meter-fill {
+      height: 100%; border-radius: 0 2px 2px 0;
+      background: linear-gradient(90deg, #FF6B9D, #C9184A, #FF6B9D);
+      background-size: 200% 100%;
+      animation: shimmer 2s linear infinite;
+      transition: width 0.4s ease;
+    }
+    .kiss-meter-label {
+      position: fixed; top: 6px; right: 1rem; z-index: 151;
+      font-family: 'Lora', Georgia, serif;
+      font-size: 0.7rem; color: rgba(255,255,255,0.35);
+      pointer-events: none; transition: all 0.3s ease;
+    }
+
+    .collectible-heart {
+      position: fixed; z-index: 5; cursor: pointer;
+      font-size: 26px; pointer-events: auto;
+      -webkit-tap-highlight-color: transparent;
+      filter: drop-shadow(0 0 8px rgba(255,107,157,0.6));
+    }
+    .collectible-heart:active { transform: scale(1.3); }
+    .collectible-heart.collected { animation: collectHeart 0.4s ease-out forwards; pointer-events: none; }
+
+    .reward-overlay {
+      position: fixed; inset: 0; z-index: 500;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      animation: fadeIn 0.4s ease;
+    }
+    .reward-card {
+      background: linear-gradient(160deg, rgba(201,24,74,0.3), rgba(26,0,17,0.9));
+      border: 1.5px solid rgba(255,107,157,0.3);
+      border-radius: 28px; padding: 2.5rem 2rem;
+      text-align: center; max-width: 340px; width: 90%;
+      animation: popIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .lock-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 48px; height: 48px; border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.12);
+      cursor: pointer; font-size: 1.3rem;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none; -webkit-user-select: none;
+      transition: all 0.3s ease;
+    }
+    .lock-btn.pressing { animation: lockPulse 0.8s ease-in-out infinite; }
+    .lock-btn.unlocked {
+      background: rgba(255,107,157,0.15);
+      border-color: rgba(255,107,157,0.4);
+    }
+
+    .scene { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.25rem; position: relative; z-index: 1; }
+    @media (min-width: 420px) { .scene { padding: 2rem; } }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script>
+  "use strict";
+  var h = React.createElement, Fragment = React.Fragment,
+      useState = React.useState, useEffect = React.useEffect,
+      useCallback = React.useCallback, useMemo = React.useMemo, useRef = React.useRef;
+
+  /* ==================================================================
+     CONTENT
+  ================================================================== */
+  var CONTENT = {
+    sweet: {
+      reasons: [
+        { emoji: "\uD83E\uDEB4", text: "The way you adore me especially when I'm brushing my teeth", color: "#FF6B9D" },
+        { emoji: "\uD83D\uDCAA", text: "The way you watch my push-up video relentlessly", color: "#FF8FA3" },
+        { emoji: "\uD83E\uDD2D", text: "The sweet giggles you make... but not with the mouth \uD83D\uDE1C", color: "#C9184A" }
+      ],
+      memories: [
+        { title: "The Day Everything Changed", subtitle: "Bangalore \u2022 First Meeting",
+          text: "I saw you step out in that oobs dress, and time literally stopped. The car ride, the nervous smiles, the butterflies \u2014 I knew right then, my life was never going to be the same.",
+          emoji: "\uD83D\uDE97", accent: "#FF6D00" },
+        { title: "Our First Night", subtitle: "When You Opened That Door...",
+          text: "You opened the door and I could see it in your eyes \u2014 you couldn't wait anymore. Neither could I. That moment? It's tattooed on my heart forever. \uD83D\uDE0F",
+          emoji: "\uD83D\uDEAA", accent: "#E91E63" }
+      ],
+      hiddenMemory: null,
+      intro: { greeting: "Hey Chellakutty...", subtitle: "I made something just for you this Valentine's Day.", cta: "Open My Heart \uD83D\uDC8C" },
+      finale: {
+        p1: "From the moment I saw you in Bangalore, to every laugh, every look, every quiet moment we share \u2014 you are the best thing that ever happened to me.",
+        p2: "You make me want to be better. You make ordinary days feel extraordinary. And those giggles? They're the soundtrack to my happiest moments.",
+        closing: "I love you endlessly. Happy Valentine's Day. \uD83D\uDC9D"
+      }
+    },
+    flirty: {
+      reasons: [
+        { emoji: "\uD83E\uDEB4", text: "The way you stare at me brushing my teeth like I'm the hottest man alive... I see you, Chellakutty \uD83D\uDE0F", color: "#FF6B9D" },
+        { emoji: "\uD83D\uDCAA", text: "You 'accidentally' replaying my push-up videos... baby, I flex harder when I know you're watching \uD83D\uDCAA\uD83D\uDD25", color: "#FF8FA3" },
+        { emoji: "\uD83E\uDD2D", text: "Those giggles that come from... somewhere else. That sound is my absolute weakness and you know it \uD83D\uDE08", color: "#C9184A" }
+      ],
+      memories: [
+        { title: "The Day You Wrecked Me", subtitle: "Bangalore \u2022 First Meeting",
+          text: "That oobs dress? You knew exactly what you were doing. The car ride was torture \u2014 trying to act cool while my heart was doing backflips. You had me from the first second.",
+          emoji: "\uD83D\uDD25", accent: "#FF6D00" },
+        { title: "That Door. That Look.", subtitle: "Our First Night",
+          text: "When you opened that door, the look in your eyes said everything words couldn't. We both knew what was about to happen. Best. Night. Ever. \uD83D\uDE0F\uD83D\uDD25",
+          emoji: "\uD83D\uDEAA", accent: "#E91E63" }
+      ],
+      hiddenMemory: null,
+      intro: { greeting: "Hey Chellakutty...", subtitle: "I made something dangerous for you this Valentine's Day.", cta: "Unlock My Heart \uD83D\uDD13" },
+      finale: {
+        p1: "From the moment you destroyed me in Bangalore, to every stolen glance, every touch that says more than words \u2014 you are the most intoxicating thing that ever happened to me.",
+        p2: "You drive me crazy in the best way. You make my heart race and my mind go blank. And those looks you give me? I'm never, ever getting over them.",
+        closing: "I'm dangerously, hopelessly, endlessly yours. Happy Valentine's Day. \uD83D\uDD25\uD83D\uDC9D"
+      }
+    }
+  };
+
+  var TEASE_LINES = [
+    "Did it hurt when you fell from heaven? Because your knees look fine to me \uD83D\uDE0F",
+    "I'd let you steal all the blanket... if you keep me warm instead \uD83D\uDD25",
+    "You in that oobs dress lives rent-free in my head \uD83E\uDDE0\uD83D\uDCA5",
+    "I wrote this app because you broke my brain and I had to do something about it \uD83E\uDD2F",
+    "You're the reason I do push-ups. Gotta keep impressing you, na? \uD83D\uDCAA",
+    "Warning: Looking at you causes heart palpitations \u2764\uFE0F\u200D\uD83D\uDD25",
+    "My type? About 5 feet something, steals blankets, giggles dangerously \uD83E\uDD2D",
+    "If loving you is wrong, I don't want to be right \uD83D\uDE08",
+    "You + me + that door moment = my favorite memory on repeat \uD83D\uDD01",
+    "I flex harder at the gym knowing you'll watch the video later \uD83D\uDE4A",
+    "Roses are red, violets are blue, I can't write poetry but I CAN build you an app \uD83D\uDC85",
+    "Your giggles are my notification sound. The special one. \uD83D\uDD14\uD83D\uDC97"
+  ];
+
+  /* ==================================================================
+     FLOATING HEARTS (memoized positions)
+  ================================================================== */
+  function FloatingHearts(props) {
+    var count = props.count || 20, onCollect = props.onCollect;
+    var heartData = useMemo(function() {
+      var arr = [], chars = ["\u2665", "\u2661", "\u2764\uFE0F", "\uD83D\uDC95"];
+      for (var i = 0; i < count; i++) {
+        arr.push({ size: 10+Math.random()*25, left: Math.random()*100,
+          delay: Math.random()*8, duration: 6+Math.random()*8,
+          opacity: 0.15+Math.random()*0.35, hue: 340+Math.random()*30,
+          light: 55+Math.random()*25, char: chars[i%chars.length] });
+      }
+      return arr;
+    }, [count]);
+
+    // Collectible hearts: bigger, slower, tappable
+    var collectibles = useMemo(function() {
+      var arr = [];
+      for (var i = 0; i < 6; i++) {
+        arr.push({ id: i, left: 8+Math.random()*84, delay: 2+i*2.5, duration: 12+Math.random()*5 });
+      }
+      return arr;
+    }, []);
+
+    var _c = useState({}), collected = _c[0], setCollected = _c[1];
+    function handleCollect(id) {
+      if (collected[id]) return;
+      var next = {}; for (var k in collected) next[k] = collected[k]; next[id] = true;
+      setCollected(next);
+      if (onCollect) onCollect();
+    }
+
+    var bg = heartData.map(function(d, i) {
+      return h("span", { key: "bg"+i, style: {
+        position: "fixed", left: d.left+"%", bottom: "-40px", fontSize: d.size+"px",
+        color: "hsl("+d.hue+",80%,"+d.light+"%)", "--heart-opacity": d.opacity, opacity: 0,
+        animation: "floatUp "+d.duration+"s ease-in "+d.delay+"s infinite",
+        pointerEvents: "none", zIndex: 0, filter: "blur(0.5px)"
+      }}, d.char);
+    });
+
+    var col = collectibles.map(function(c) {
+      var done = !!collected[c.id];
+      return h("span", { key: "col"+c.id,
+        className: "collectible-heart"+(done?" collected":""),
+        onClick: function() { handleCollect(c.id); },
+        style: { left: c.left+"%", bottom: "-40px", "--heart-opacity": "0.85", opacity: 0,
+          animation: done ? "collectHeart 0.4s ease-out forwards"
+            : "floatUp "+c.duration+"s ease-in "+c.delay+"s infinite"
+        }
+      }, "\uD83D\uDC96");
+    });
+
+    return h(Fragment, null, bg, col);
+  }
+
+  /* ==================================================================
+     SMALL COMPONENTS
+  ================================================================== */
+  function NaughtyToggle(props) {
+    return h("div", { className: "naughty-toggle"+(props.isOn?" active":""), onClick: props.onToggle },
+      h("span", null, props.isOn ? "\uD83D\uDE08 Spicy" : "\uD83D\uDE07 Sweet"),
+      h("div", { className: "toggle-track"+(props.isOn?" active":"") },
+        h("div", { className: "toggle-knob"+(props.isOn?" active":"") }))
+    );
+  }
+
+  function KissMeter(props) {
+    if (props.percent <= 0) return null;
+    return h(Fragment, null,
+      h("div", { className: "kiss-meter-bar" },
+        h("div", { className: "kiss-meter-fill", style: { width: props.percent+"%" } })),
+      h("div", { className: "kiss-meter-label" }, "\uD83D\uDC8B "+Math.round(props.percent)+"%")
+    );
+  }
+
+  function RewardModal(props) {
+    return h("div", { className: "reward-overlay", onClick: props.onClose },
+      h("div", { className: "reward-card", onClick: function(e){e.stopPropagation();} },
+        h("div", { style: { fontSize: "3.5rem", marginBottom: "1rem" } }, "\uD83D\uDC8B"),
+        h("h3", { style: { fontFamily: "'Playfair Display',Georgia,serif", fontSize: "1.5rem", color: "#fff", marginBottom: "0.5rem" } }, "Congratulations!"),
+        h("p", { style: { fontFamily: "'Lora',Georgia,serif", fontSize: "1rem", color: "rgba(255,255,255,0.8)", lineHeight: 1.6, marginBottom: "1.5rem" } },
+          "You've collected enough love to redeem:"),
+        h("p", { style: { fontFamily: "'Playfair Display',Georgia,serif", fontSize: "1.2rem", color: "#FF6B9D", fontStyle: "italic", marginBottom: "2rem", lineHeight: 1.5 } },
+          "1 Real Kiss from Santhosh \uD83D\uDC8B", h("br"), "(no expiry, unlimited refills)"),
+        h("button", { className: "cta-btn", onClick: props.onClose,
+          style: { padding: "0.9rem 2.2rem", fontSize: "1rem", marginBottom: "0.8rem", display: "block", width: "100%" } }, "Redeem NOW \uD83D\uDC8B\uD83D\uDD25"),
+        h("button", { className: "nav-btn", onClick: props.onClose,
+          style: { padding: "0.7rem 1.8rem", fontSize: "0.9rem", display: "block", width: "100%", marginTop: "0.5rem" } }, "Redeem Later \uD83D\uDE0F")
+      )
+    );
+  }
+
+  function Toast(props) {
+    return h("div", { className: "toast" }, props.text);
+  }
+
+  /* ==================================================================
+     SCENE 0: INTRO
+  ================================================================== */
+  function IntroScene(props) {
+    var onNext = props.onNext, content = props.content;
+    var _s = useState(0), phase = _s[0], setPhase = _s[1];
+    useEffect(function() {
+      var t1=setTimeout(function(){setPhase(1)},600),
+          t2=setTimeout(function(){setPhase(2)},1800),
+          t3=setTimeout(function(){setPhase(3)},3200);
+      return function(){clearTimeout(t1);clearTimeout(t2);clearTimeout(t3)};
+    }, []);
+
+    return h("div", { className:"scene", style: { textAlign:"center" } },
+      h("div", { style: { opacity:phase>=1?1:0, transform:phase>=1?"translateY(0) scale(1)":"translateY(30px) scale(0.8)",
+        transition:"all 1.2s cubic-bezier(0.22,1,0.36,1)", fontSize:"clamp(3rem,10vw,6rem)", marginBottom:"0.5rem" } }, "\uD83D\uDC9D"),
+      h("h1", { style: { fontFamily:"'Playfair Display',Georgia,serif", fontSize:"clamp(1.6rem,6vw,3.2rem)",
+        fontWeight:700, color:"#fff", opacity:phase>=2?1:0, transform:phase>=2?"translateY(0)":"translateY(20px)",
+        transition:"all 1s cubic-bezier(0.22,1,0.36,1)", lineHeight:1.3,
+        textShadow:"0 2px 30px rgba(255,107,157,0.4)", letterSpacing:"-0.02em" } }, content.intro.greeting),
+      h("p", { style: { fontFamily:"'Lora',Georgia,serif", fontSize:"clamp(1rem,2.5vw,1.3rem)",
+        color:"rgba(255,255,255,0.75)", maxWidth:"400px", opacity:phase>=2?1:0,
+        transform:phase>=2?"translateY(0)":"translateY(20px)",
+        transition:"all 1s cubic-bezier(0.22,1,0.36,1) 0.3s", lineHeight:1.6, marginTop:"0.8rem" } },
+        content.intro.subtitle, h("br"), "Are you ready?"),
+      h("button", { className:"cta-btn", onClick:onNext, style: { marginTop:"2.5rem", padding:"1rem 2.8rem",
+        fontSize:"1.1rem", opacity:phase>=3?1:0, transform:phase>=3?"translateY(0) scale(1)":"translateY(15px) scale(0.9)",
+        transition:"all 0.8s cubic-bezier(0.22,1,0.36,1)", letterSpacing:"0.03em",
+        pointerEvents:phase>=3?"auto":"none" } }, content.intro.cta)
+    );
+  }
+
+  /* ==================================================================
+     SCENE 1: REASONS + TEASE
+  ================================================================== */
+  function ReasonsScene(props) {
+    var onNext = props.onNext, reasons = props.content.reasons;
+    var _r0=useState(false),r0=_r0[0],setR0=_r0[1];
+    var _r1=useState(false),r1=_r1[0],setR1=_r1[1];
+    var _r2=useState(false),r2=_r2[0],setR2=_r2[1];
+    var revealed=[r0,r1,r2], setters=[setR0,setR1,setR2], allRevealed=r0&&r1&&r2;
+
+    var _t=useState(null),toast=_t[0],setToast=_t[1];
+    var _tid=useState(0),toastId=_tid[0],setToastId=_tid[1];
+
+    function handleReveal(i) { if(!revealed[i]) setters[i](true); }
+    var toastTimerRef = useRef(null);
+    function handleTease() {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      var line = TEASE_LINES[Math.floor(Math.random()*TEASE_LINES.length)];
+      setToastId(function(p){return p+1}); setToast(line);
+      toastTimerRef.current = setTimeout(function(){setToast(null)},3200);
+    }
+
+    var cards = reasons.map(function(reason, idx) {
+      var isR = revealed[idx];
+      return h("div", { key:idx, className:"reason-card"+(isR?" revealed":""),
+        onClick:function(){handleReveal(idx)},
+        style: { background:isR?"linear-gradient(135deg,"+reason.color+"22,"+reason.color+"11)":"rgba(255,255,255,0.06)",
+          border:"1.5px solid "+(isR?reason.color+"55":"rgba(255,255,255,0.1)"),
+          borderRadius:"20px", padding:"1.2rem", cursor:isR?"default":"pointer",
+          backdropFilter:"blur(10px)", WebkitBackdropFilter:"blur(10px)",
+          userSelect:"none", WebkitUserSelect:"none" } },
+        isR
+          ? h("div", { style:{animation:"fadeInUp 0.4s ease-out"} },
+              h("span", { style:{fontSize:"1.8rem",display:"block",marginBottom:"0.5rem"} }, reason.emoji),
+              h("p", { style:{fontFamily:"'Lora',Georgia,serif",fontSize:"clamp(0.9rem,3.8vw,1.1rem)",
+                color:"#fff",lineHeight:1.6,margin:0} }, reason.text))
+          : h("div", { style:{display:"flex",alignItems:"center",justifyContent:"center",gap:"0.8rem",padding:"0.5rem"} },
+              h("span", { style:{fontSize:"1.5rem",animation:"pulse 2s ease-in-out infinite"} }, "\uD83D\uDC97"),
+              h("span", { style:{fontFamily:"'Lora',Georgia,serif",color:"rgba(255,255,255,0.5)",fontSize:"1rem"} }, "Reason #"+(idx+1)))
+      );
+    });
+
+    return h("div", { className:"scene" },
+      h("p", { style:{fontFamily:"'Lora',Georgia,serif",fontSize:"clamp(0.85rem,2vw,1rem)",
+        color:"rgba(255,255,255,0.5)",textTransform:"uppercase",letterSpacing:"0.2em",
+        marginBottom:"0.5rem",animation:"fadeInUp 0.8s ease-out"} }, "Tap each to reveal"),
+      h("h2", { style:{fontFamily:"'Playfair Display',Georgia,serif",fontSize:"clamp(1.5rem,4.5vw,2.5rem)",
+        color:"#fff",textAlign:"center",marginBottom:"2rem",animation:"fadeInUp 0.8s ease-out",
+        textShadow:"0 2px 20px rgba(255,107,157,0.3)"} }, "Reasons I Love You, Jasmine"),
+      h("div", { style:{display:"flex",flexDirection:"column",gap:"1rem",maxWidth:"500px",width:"100%"} }, cards),
+      h("button", { className:"nav-btn", onClick:allRevealed?handleTease:undefined,
+        style:{marginTop:"1.5rem",padding:"0.7rem 1.6rem",fontSize:"0.9rem",
+          opacity:allRevealed?1:0.3,transition:"all 0.4s ease",
+          pointerEvents:allRevealed?"auto":"none"} }, "Tease me \uD83D\uDE48"),
+      h("button", { className:"cta-btn", onClick:allRevealed?onNext:undefined,
+        style:{marginTop:"1rem",padding:"1rem 2.5rem",fontSize:"1.05rem",
+          opacity:allRevealed?1:0,transform:allRevealed?"translateY(0)":"translateY(10px)",
+          transition:"opacity 0.5s ease,transform 0.5s ease",
+          pointerEvents:allRevealed?"auto":"none"} }, "But wait, there's more... \u2728"),
+      toast ? h(Toast, { key:toastId, text:toast }) : null
+    );
+  }
+
+  /* ==================================================================
+     SCENE 2: MEMORIES + SECRET LOCK
+  ================================================================== */
+  function MemoriesScene(props) {
+    var onNext = props.onNext, content = props.content;
+    var memories = content.memories;
+    var _cm=useState(0),currentMem=_cm[0],setCurrentMem=_cm[1];
+    var _ak=useState(0),animKey=_ak[0],setAnimKey=_ak[1];
+
+    var mem = memories[currentMem] || memories[0];
+    var isLast = currentMem === memories.length - 1;
+
+    function goMem(i) { setAnimKey(function(k){return k+1}); setCurrentMem(i); }
+
+    var dots = memories.map(function(m, i) {
+      return h("button", { key:i, onClick:function(){goMem(i)},
+        style:{width:currentMem===i?"28px":"10px",height:"10px",borderRadius:"5px",
+          background:currentMem===i?memories[i].accent:"rgba(255,255,255,0.2)",
+          border:"none",
+          cursor:"pointer",transition:"all 0.4s ease",padding:0,
+          WebkitTapHighlightColor:"transparent"} });
+    });
+
+    return h("div", { className:"scene" },
+      h("p", { style:{fontFamily:"'Lora',Georgia,serif",fontSize:"clamp(0.8rem,2vw,0.95rem)",
+        color:"rgba(255,255,255,0.45)",textTransform:"uppercase",letterSpacing:"0.2em",
+        marginBottom:"1.5rem",animation:"fadeInUp 0.35s ease-out"} }, "Our Moments \u267E\uFE0F"),
+
+      // Memory card
+      h("div", { key:animKey, style:{maxWidth:"480px",width:"100%",
+        background:"linear-gradient(160deg,rgba(255,255,255,0.08),rgba(255,255,255,0.03))",
+        border:"1.5px solid "+mem.accent+"33",borderRadius:"24px",padding:"2rem",
+        backdropFilter:"blur(15px)",WebkitBackdropFilter:"blur(15px)",
+        animation:"fadeInUp 0.35s ease-out",overflowWrap:"break-word",
+        boxShadow:"0 8px 40px "+mem.accent+"15,inset 0 1px 0 rgba(255,255,255,0.05)"} },
+        h("span", { style:{fontSize:"2.5rem",display:"block",marginBottom:"1rem"} }, mem.emoji),
+        h("h3", { style:{fontFamily:"'Playfair Display',Georgia,serif",
+          fontSize:"clamp(1.3rem,3.5vw,1.8rem)",color:"#fff",margin:"0 0 0.3rem 0",
+          textShadow:"0 2px 15px "+mem.accent+"40"} }, mem.title),
+        h("p", { style:{fontFamily:"'Lora',Georgia,serif",fontSize:"0.85rem",color:mem.accent,
+          margin:"0 0 1.2rem 0",letterSpacing:"0.05em",opacity:0.8} }, mem.subtitle),
+        h("p", { style:{fontFamily:"'Lora',Georgia,serif",fontSize:"clamp(0.9rem,3.5vw,1.1rem)",
+          color:"rgba(255,255,255,0.85)",lineHeight:1.7,margin:0} }, mem.text)
+      ),
+
+      // Dots
+      h("div", { style:{display:"flex",gap:"0.6rem",marginTop:"1.5rem"} }, dots),
+
+      isLast
+        ? h("button", { className:"cta-btn", onClick:onNext,
+            style:{marginTop:"2rem",padding:"1rem 2.5rem",fontSize:"1.05rem",
+              animation:"fadeInUp 0.35s ease-out"} }, "One last thing... \uD83D\uDC95")
+        : h("button", { className:"nav-btn", onClick:function(){goMem(currentMem+1)},
+            style:{marginTop:"2rem",padding:"0.8rem 2rem",fontSize:"1rem",
+              transition:"all 0.3s ease"} }, "Next Memory \u2192")
+    );
+  }
+
+  /* ==================================================================
+     SCENE 3: FINALE
+  ================================================================== */
+  function FinaleScene(props) {
+    var content=props.content, naughtyMode=props.naughtyMode;
+    var _s=useState(0),phase=_s[0],setPhase=_s[1];
+    var _hb=useState(false),heartBurst=_hb[0],setHeartBurst=_hb[1];
+
+    useEffect(function() {
+      var t1=setTimeout(function(){setPhase(1)},400),
+          t2=setTimeout(function(){setPhase(2)},1500),
+          t3=setTimeout(function(){setPhase(3)},2800),
+          t4=setTimeout(function(){setPhase(4)},4200),
+          t5=setTimeout(function(){setHeartBurst(true)},4500);
+      return function(){clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);clearTimeout(t4);clearTimeout(t5)};
+    }, []);
+
+    var burst = [];
+    if (heartBurst) {
+      var chars=["\u2665","\u2764\uFE0F","\uD83D\uDC95","\uD83D\uDC97","\uD83D\uDC96","\u2728"];
+      for (var i=0;i<30;i++) {
+        var a=(i/30)*360, d=80+Math.random()*150;
+        burst.push(h("span",{key:i,style:{position:"fixed",left:"50%",top:"40%",
+          fontSize:(12+Math.random()*20)+"px",animation:"sparkle 1.5s ease-out forwards",
+          "--tx":Math.cos(a*Math.PI/180)*d+"px","--ty":Math.sin(a*Math.PI/180)*d+"px",
+          pointerEvents:"none",zIndex:50}},chars[i%chars.length]));
+      }
+    }
+
+    return h("div", { className:"scene",style:{textAlign:"center"} },
+      burst,
+      h("div", { style:{opacity:phase>=1?1:0,transform:phase>=1?"scale(1)":"scale(0.5)",
+        transition:"all 1.2s cubic-bezier(0.22,1,0.36,1)",fontSize:"clamp(3.5rem,12vw,7rem)",
+        marginBottom:"1rem",filter:"drop-shadow(0 0 30px rgba(255,107,157,0.5))",
+        animation:phase>=1?"heartbeat 1.5s ease-in-out infinite":"none"} },
+        naughtyMode?"\uD83D\uDD25":"\u2764\uFE0F"),
+      h("h2", { style:{fontFamily:"'Playfair Display',Georgia,serif",
+        fontSize:"clamp(1.5rem,5vw,2.8rem)",color:"#fff",opacity:phase>=2?1:0,
+        transform:phase>=2?"translateY(0)":"translateY(20px)",
+        transition:"all 1s cubic-bezier(0.22,1,0.36,1)",lineHeight:1.3,
+        textShadow:"0 2px 30px rgba(255,107,157,0.4)",marginBottom:"1rem"} },
+        "Jasmine, my Chellakutty..."),
+      h("div", { style:{maxWidth:"460px",opacity:phase>=3?1:0,
+        transform:phase>=3?"translateY(0)":"translateY(15px)",
+        transition:"all 1s cubic-bezier(0.22,1,0.36,1)"} },
+        h("p", { style:{fontFamily:"'Lora',Georgia,serif",fontSize:"clamp(0.95rem,3.5vw,1.2rem)",
+          color:"rgba(255,255,255,0.85)",lineHeight:1.8,margin:"0 0 1.5rem 0"} }, content.finale.p1),
+        h("p", { style:{fontFamily:"'Lora',Georgia,serif",fontSize:"clamp(0.95rem,3.5vw,1.2rem)",
+          color:"rgba(255,255,255,0.85)",lineHeight:1.8,margin:"0 0 1.5rem 0"} }, content.finale.p2),
+        h("p", { style:{fontFamily:"'Playfair Display',Georgia,serif",
+          fontSize:"clamp(1.2rem,3vw,1.6rem)",color:"#FF6B9D",fontWeight:700,
+          fontStyle:"italic",margin:0,textShadow:"0 0 20px rgba(255,107,157,0.3)"} },
+          content.finale.closing)
+      ),
+      h("div", { style:{marginTop:"2.5rem",opacity:phase>=4?1:0,
+        transform:phase>=4?"translateY(0)":"translateY(10px)",transition:"all 0.8s ease 0.3s"} },
+        h("p", { style:{fontFamily:"'Lora',Georgia,serif",fontSize:"0.9rem",
+          color:"rgba(255,255,255,0.4)",fontStyle:"italic"} }, "Forever & always yours,"),
+        h("p", { style:{fontFamily:"'Playfair Display',Georgia,serif",
+          fontSize:"clamp(1.2rem,3vw,1.5rem)",color:"rgba(255,255,255,0.7)",marginTop:"0.3rem"} },
+          "-- Your Santhosh \uD83D\uDC95")
+      ),
+      naughtyMode && phase>=4 && h("p", { style:{marginTop:"2rem",fontFamily:"'Lora',Georgia,serif",
+        fontSize:"0.75rem",color:"rgba(255,255,255,0.2)",fontStyle:"italic"} },
+        "For your eyes only \uD83D\uDD12")
+    );
+  }
+
+  /* ==================================================================
+     MAIN APP
+  ================================================================== */
+  function App() {
+    var _sc=useState(0),scene=_sc[0],setScene=_sc[1];
+    var _tr=useState(false),transitioning=_tr[0],setTransitioning=_tr[1];
+    var _nm=useState(false),naughtyMode=_nm[0],setNaughtyMode=_nm[1];
+    var _ki=useState(0),kisses=_ki[0],setKisses=_ki[1];
+    var _sr=useState(false),showReward=_sr[0],setShowReward=_sr[1];
+    var _rr=useState(false),rewardShown=_rr[0],setRewardShown=_rr[1];
+    var KISS_GOAL=6, kissPct=Math.min((kisses/KISS_GOAL)*100,100);
+
+    function handleHeartCollect() { setKisses(function(p){return p+1}); }
+    useEffect(function() {
+      if (kisses>=KISS_GOAL && !rewardShown) {
+        setTimeout(function(){setShowReward(true);setRewardShown(true)},500);
+      }
+    }, [kisses, rewardShown]);
+
+    var content = naughtyMode ? CONTENT.flirty : CONTENT.sweet;
+
+    var goToScene = useCallback(function(next) {
+      setTransitioning(true);
+      setTimeout(function() {
+        setScene(next); window.scrollTo(0,0);
+        requestAnimationFrame(function(){setTransitioning(false)});
+      }, 280);
+    }, []);
+
+    var cur;
+    if (scene===0) cur=h(IntroScene,{onNext:function(){goToScene(1)},content:content});
+    else if (scene===1) cur=h(ReasonsScene,{onNext:function(){goToScene(2)},content:content,naughtyMode:naughtyMode});
+    else if (scene===2) cur=h(MemoriesScene,{onNext:function(){goToScene(3)},content:content});
+    else cur=h(FinaleScene,{content:content,naughtyMode:naughtyMode});
+
+    var icons=["\uD83D\uDC8C","\uD83D\uDC97","\u2728","\u2764\uFE0F"];
+
+    return h("div", { style:{minHeight:"100dvh",
+      background:naughtyMode
+        ?"linear-gradient(135deg,#1a0005 0%,#3d0a1f 25%,#2a0a2e 50%,#3d0a1f 75%,#1a0005 100%)"
+        :"linear-gradient(135deg,#1a0011 0%,#2d0a1f 25%,#1a0a2e 50%,#2d0a1f 75%,#1a0011 100%)",
+      overflow:"hidden",position:"relative",transition:"background 0.8s ease"} },
+
+      h(NaughtyToggle,{isOn:naughtyMode,onToggle:function(){setNaughtyMode(function(p){return !p})}}),
+      h(KissMeter,{percent:kissPct}),
+      showReward && h(RewardModal,{onClose:function(){setShowReward(false)}}),
+
+      // Glow orbs
+      h("div",{className:"glow-orb",style:{width:"300px",height:"300px",
+        background:"radial-gradient(circle,rgba(201,24,74,0.15),transparent)",
+        top:"10%",left:"10%",animation:"pulse 8s ease-in-out infinite"}}),
+      h("div",{className:"glow-orb",style:{width:"250px",height:"250px",
+        background:"radial-gradient(circle,rgba(255,107,157,0.1),transparent)",
+        bottom:"20%",right:"5%",animation:"pulse 10s ease-in-out infinite 2s"}}),
+      h("div",{className:"glow-orb",style:{width:"200px",height:"200px",
+        background:"radial-gradient(circle,rgba(120,20,80,0.12),transparent)",
+        top:"50%",left:"50%",transform:"translate(-50%,-50%)",
+        animation:"pulse 12s ease-in-out infinite 4s"}}),
+
+      h(FloatingHearts,{count:scene===3?40:20,onCollect:handleHeartCollect}),
+
+      h("div",{style:{opacity:transitioning?0:1,transform:transitioning?"scale(0.98)":"scale(1)",
+        transition:"all 0.3s ease"}}, cur),
+
+      h("div",{style:{position:"fixed",bottom:"1.5rem",left:"50%",transform:"translateX(-50%)",
+        display:"flex",gap:"0.5rem",zIndex:100,opacity:0.4}},
+        icons.map(function(icon,i){
+          return h("span",{key:i,style:{fontSize:scene===i?"1rem":"0.7rem",transition:"all 0.4s ease",
+            filter:scene>=i?"none":"grayscale(1)",opacity:scene>=i?1:0.3}},icon);
+        })
+      )
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(function(){});
+  </script>
+</body>
+</html>
